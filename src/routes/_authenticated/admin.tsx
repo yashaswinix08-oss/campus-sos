@@ -52,20 +52,20 @@ function Admin() {
 
   const setStatus = async (id: string, status: ItemStatus) => {
     const { error } = await supabase.from("items").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
-    if (error) return toast.error("Update failed");
+    if (error) { toast.error("Update failed"); return; }
     toast.success("Status updated");
     qc.invalidateQueries();
   };
   const del = async (id: string) => {
     if (!confirm("Delete this report?")) return;
     const { error } = await supabase.from("items").delete().eq("id", id);
-    if (error) return toast.error("Delete failed");
+    if (error) { toast.error("Delete failed"); return; }
     toast.success("Report deleted");
     qc.invalidateQueries();
   };
   const decide = async (id: string, status: "approved" | "rejected") => {
     const { error } = await supabase.from("claims").update({ status }).eq("id", id);
-    if (error) return toast.error("Update failed");
+    if (error) { toast.error("Update failed"); return; }
     toast.success(status === "approved" ? "Claim approved — item marked Reunited" : "Claim rejected");
     qc.invalidateQueries();
   };

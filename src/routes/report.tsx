@@ -59,19 +59,19 @@ function Report() {
     if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) errs['photo'] = "Use a JPG, PNG or WEBP image";
     if (file && file.size > 5 * 1024 * 1024) errs['photo'] = "Photo must be under 5 MB";
     setErrors(errs);
-    if (!parsed.success || Object.keys(errs).length) return toast.error("Please fix the highlighted fields");
+    if (!parsed.success || Object.keys(errs).length) { toast.error("Please fix the highlighted fields"); return; }
 
     setBusy(true);
     let photo_url: string | null = null;
     if (file) {
       const path = `${user.id}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
       const { error } = await supabase.storage.from("item-photos").upload(path, file);
-      if (error) { setBusy(false); return toast.error("Photo upload failed. Try again or skip the photo."); }
+      if (error) { setBusy(false); { toast.error("Photo upload failed. Try again or skip the photo."); return; } }
       photo_url = path;
     }
     const { data, error } = await supabase.from("items").insert({ ...parsed.data, photo_url, user_id: user.id }).select("id").single();
     setBusy(false);
-    if (error) return toast.error("Couldn't save your report. Please try again.");
+    if (error) { toast.error("Couldn't save your report. Please try again."); return; }
     toast.success("Report published!");
     qc.invalidateQueries({ queryKey: ["items"] });
     navigate({ to: "/items/$id", params: { id: data.id } });

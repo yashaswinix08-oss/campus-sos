@@ -61,7 +61,7 @@ function ItemDetail() {
     setBusy(true);
     const { error } = await supabase.from("claims").insert({ item_id: item.id, claimant_id: user!.id, message: parsed.data.message });
     setBusy(false);
-    if (error) return toast.error("Couldn't submit claim. Please try again.");
+    if (error) { toast.error("Couldn't submit claim. Please try again."); return; }
     toast.success("Claim submitted! An admin will review it.");
     setMessage("");
     qc.invalidateQueries();

@@ -41,14 +41,14 @@ function Dashboard() {
 
   const updateStatus = async (id: string, status: ItemStatus) => {
     const { error } = await supabase.from("items").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
-    if (error) return toast.error("Couldn't update status");
+    if (error) { toast.error("Couldn't update status"); return; }
     toast.success(`Marked as ${STATUS_LABEL[status]}`);
     qc.invalidateQueries();
   };
   const remove = async (id: string) => {
     if (!confirm("Delete this report permanently?")) return;
     const { error } = await supabase.from("items").delete().eq("id", id);
-    if (error) return toast.error("Couldn't delete report");
+    if (error) { toast.error("Couldn't delete report"); return; }
     toast.success("Report deleted");
     qc.invalidateQueries();
   };
