@@ -56,8 +56,8 @@ function Report() {
     const parsed = itemSchema.safeParse({ ...form, type });
     const errs: Errors = {};
     if (!parsed.success) parsed.error.issues.forEach((i) => (errs[i.path[0] as string] ??= i.message));
-    if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) errs.photo = "Use a JPG, PNG or WEBP image";
-    if (file && file.size > 5 * 1024 * 1024) errs.photo = "Photo must be under 5 MB";
+    if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) errs['photo'] = "Use a JPG, PNG or WEBP image";
+    if (file && file.size > 5 * 1024 * 1024) errs['photo'] = "Photo must be under 5 MB";
     setErrors(errs);
     if (!parsed.success || Object.keys(errs).length) return toast.error("Please fix the highlighted fields");
 

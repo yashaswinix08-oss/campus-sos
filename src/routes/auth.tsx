@@ -42,14 +42,14 @@ function AuthPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const p = schema.safeParse(form);
-    if (!p.success) return setErr(p.error.issues[0].message);
-    if (mode === "up" && !form.name.trim()) return setErr("Enter your name");
+    if (!p.success) { setErr(p.error.issues[0]?.message ?? "Invalid input"); return; }
+    if (mode === "up" && !form.name.trim()) { setErr("Enter your name"); return; }
     setErr(null);
     setBusy(true);
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email: p.data.email, password: p.data.password });
       setBusy(false);
-      if (error) return setErr(error.message);
+      if (error) { setErr(error.message); return; }
       toast.success("Welcome back!");
     } else {
       const { error } = await supabase.auth.signUp({
@@ -58,7 +58,7 @@ function AuthPage() {
         options: { emailRedirectTo: window.location.origin, data: { display_name: p.data.name } },
       });
       setBusy(false);
-      if (error) return setErr(error.message);
+      if (error) { setErr(error.message); return; }
       toast.success("Check your email to confirm your account.");
     }
   };

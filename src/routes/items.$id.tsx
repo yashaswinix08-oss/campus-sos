@@ -56,7 +56,7 @@ function ItemDetail() {
   const submitClaim = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = claimSchema.safeParse({ message });
-    if (!parsed.success) return setErr(parsed.error.issues[0].message);
+    if (!parsed.success) { setErr(parsed.error.issues[0]?.message ?? "Invalid input"); return; }
     setErr(null);
     setBusy(true);
     const { error } = await supabase.from("claims").insert({ item_id: item.id, claimant_id: user!.id, message: parsed.data.message });
