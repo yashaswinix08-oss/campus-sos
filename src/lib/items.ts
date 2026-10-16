@@ -52,14 +52,22 @@ export async function fetchItems() {
   return data;
 }
 
+// Short-lived signed URLs so access ends quickly once a report is closed or changed.
+const PHOTO_URL_TTL = 60;
+
 export function usePhotoUrl(path: string | null) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!path) return setUrl(null);
-    supabase.storage
-      .from("item-photos")
-      .createSignedUrl(path, 3600)
-      .then(({ data }) => setUrl(data?.signedUrl ?? null));
+    let cancelled = false;
+    const refresh = () =>
+      supabase.storage
+        .from("item-photos")
+        .createSignedUrl(path, PHOTO_URL_TTL)
+        .then(({ data }) => { if (!cancelled) setUrl(data?.signedUrl ?? null); });
+    refresh();
+    const timer = setInterval(refresh, (PHOTO_URL_TTL - 10) * 1000);
+    return () => { cancelled = true; clearInterval(timer); };
   }, [path]);
   return url;
 }
