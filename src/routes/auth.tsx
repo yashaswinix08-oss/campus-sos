@@ -29,6 +29,15 @@ const schema = z.object({
   name: z.string().trim().max(80).optional(),
 });
 
+function friendly(msg: string) {
+  const m = msg.toLowerCase();
+  if (m.includes("invalid login")) return "Wrong email or password.";
+  if (m.includes("not confirmed")) return "Please confirm your email first — check your inbox.";
+  if (m.includes("already registered")) return "An account with this email already exists. Try signing in.";
+  if (m.includes("rate limit")) return "Too many attempts. Please wait a minute and try again.";
+  return msg;
+}
+
 function AuthPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [form, setForm] = useState({ email: "", password: "", name: "" });
@@ -46,20 +55,25 @@ function AuthPage() {
     if (mode === "up" && !form.name.trim()) { setErr("Enter your name"); return; }
     setErr(null);
     setBusy(true);
-    if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword({ email: p.data.email, password: p.data.password });
+    try {
+      if (mode === "in") {
+        const { error } = await supabase.auth.signInWithPassword({ email: p.data.email, password: p.data.password });
+        if (error) { setErr(friendly(error.message)); return; }
+        toast.success("Welcome back!");
+      } else {
+        const { error } = await supabase.auth.signUp({
+          email: p.data.email,
+          password: p.data.password,
+          options: { emailRedirectTo: window.location.origin, data: { display_name: form.name.trim() } },
+        });
+        if (error) { setErr(friendly(error.message)); return; }
+        toast.success("Check your email to confirm your account.");
+        setMode("in");
+      }
+    } catch {
+      setErr("Network error. Check your connection and try again.");
+    } finally {
       setBusy(false);
-      if (error) { setErr(error.message); return; }
-      toast.success("Welcome back!");
-    } else {
-      const { error } = await supabase.auth.signUp({
-        email: p.data.email,
-        password: p.data.password,
-        options: { emailRedirectTo: window.location.origin, data: { display_name: p.data.name } },
-      });
-      setBusy(false);
-      if (error) { setErr(error.message); return; }
-      toast.success("Check your email to confirm your account.");
     }
   };
 

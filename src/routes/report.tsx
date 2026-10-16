@@ -63,18 +63,28 @@ function Report() {
 
     setBusy(true);
     let photo_url: string | null = null;
-    if (file) {
-      const path = `${user.id}/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
-      const { error } = await supabase.storage.from("item-photos").upload(path, file);
-      if (error) { setBusy(false); { toast.error("Photo upload failed. Try again or skip the photo."); return; } }
-      photo_url = path;
+    try {
+      if (file) {
+        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type] ?? "jpg";
+        const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+        const { error } = await supabase.storage.from("item-photos").upload(path, file, { contentType: file.type });
+        if (error) { toast.error("Photo upload failed. Try again or skip the photo."); return; }
+        photo_url = path;
+      }
+      const { data, error } = await supabase.from("items").insert({ ...parsed.data, photo_url, user_id: user.id }).select("id").single();
+      if (error || !data) {
+        if (photo_url) await supabase.storage.from("item-photos").remove([photo_url]);
+        toast.error("Couldn't save your report. Please try again.");
+        return;
+      }
+      toast.success("Report published!");
+      qc.invalidateQueries({ queryKey: ["items"] });
+      navigate({ to: "/items/$id", params: { id: data.id } });
+    } catch {
+      toast.error("Network error. Check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    const { data, error } = await supabase.from("items").insert({ ...parsed.data, photo_url, user_id: user.id }).select("id").single();
-    setBusy(false);
-    if (error) { toast.error("Couldn't save your report. Please try again."); return; }
-    toast.success("Report published!");
-    qc.invalidateQueries({ queryKey: ["items"] });
-    navigate({ to: "/items/$id", params: { id: data.id } });
   };
 
   const field = (k: string) => errors[k] && <p className="text-sm text-destructive">{errors[k]}</p>;
