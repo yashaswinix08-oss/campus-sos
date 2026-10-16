@@ -29,6 +29,13 @@
       "when": 1792070361675,
       "tag": "0003_restrict_item_photos_read",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792166416905,
+      "tag": "0004_bind_item_photos_read_to_items",
+      "breakpoints": true
     }
   ]
 }
