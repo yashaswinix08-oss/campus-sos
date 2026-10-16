@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { getItemPhotoUrl } from "@/lib/photos.functions";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Item = Database["public"]["Tables"]["items"]["Row"];
@@ -60,11 +61,14 @@ export function usePhotoUrl(path: string | null) {
   useEffect(() => {
     if (!path) return setUrl(null);
     let cancelled = false;
-    const refresh = () =>
-      supabase.storage
-        .from("item-photos")
-        .createSignedUrl(path, PHOTO_URL_TTL)
-        .then(({ data }) => { if (!cancelled) setUrl(data?.signedUrl ?? null); });
+    const refresh = async () => {
+      const { data: s } = await supabase.auth.getSession();
+      if (!s.session) { if (!cancelled) setUrl(null); return; }
+      try {
+        const { url } = await getItemPhotoUrl({ data: { path } });
+        if (!cancelled) setUrl(url);
+      } catch { if (!cancelled) setUrl(null); }
+    };
     refresh();
     const timer = setInterval(refresh, (PHOTO_URL_TTL - 10) * 1000);
     return () => { cancelled = true; clearInterval(timer); };
