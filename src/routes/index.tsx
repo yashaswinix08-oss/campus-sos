@@ -21,11 +21,13 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { data = [] } = useQuery({ queryKey: ["items"], queryFn: fetchItems });
+  const { data = [], isError } = useQuery({ queryKey: ["items"], queryFn: fetchItems });
+  // Counters reflect real reports only; demo listings are excluded.
+  const real = data.filter((i) => !i.is_demo);
   const stats = {
-    active: data.filter((i) => i.status === "active").length,
-    reunited: data.filter((i) => i.status === "reunited").length,
-    total: data.length,
+    active: real.filter((i) => i.status === "active").length,
+    reunited: real.filter((i) => i.status === "reunited").length,
+    total: real.length,
   };
   return (
     <>
@@ -58,6 +60,13 @@ function Index() {
               <div key={k}><dt className="text-xs uppercase tracking-wider text-navy-foreground/60">{k}</dt><dd className="font-display text-3xl font-bold">{v}</dd></div>
             ))}
           </dl>
+          <p className="mt-4 text-sm text-navy-foreground/70">
+            {isError
+              ? "Couldn't load report counts right now."
+              : stats.total === 0
+                ? "No real reports yet — be the first to report a lost or found item. Sample listings below are marked Demo."
+                : "Counts include real reports only, not demo listings."}
+          </p>
         </div>
       </section>
 
