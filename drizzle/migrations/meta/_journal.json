@@ -36,6 +36,13 @@
       "when": 1792166416905,
       "tag": "0004_bind_item_photos_read_to_items",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792166890061,
+      "tag": "0005_item_photos_owner_only_read",
+      "breakpoints": true
     }
   ]
 }
