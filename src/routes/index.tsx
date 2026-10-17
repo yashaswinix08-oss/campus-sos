@@ -64,8 +64,8 @@ function Index() {
             {isError
               ? "Couldn't load report counts right now."
               : stats.total === 0
-                ? "No real reports yet — be the first to report a lost or found item. Sample listings below are marked Demo."
-                : "Counts include real reports only, not demo listings."}
+                ? "No reports yet — be the first to report a lost or found item."
+                : "Live counts from student reports."}
           </p>
         </div>
       </section>
@@ -89,9 +89,16 @@ function Index() {
           <h2 className="text-3xl font-bold">Recent reports</h2>
           <Link to="/items" className="text-sm font-semibold text-primary hover:underline">View all →</Link>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {data.slice(0, 8).map((i) => <ItemCard key={i.id} item={i} />)}
-        </div>
+        {data.length === 0 ? (
+          <div className="rounded-2xl border border-dashed bg-card p-10 text-center">
+            <p className="text-muted-foreground">No reports yet. Lost or found something? Add it and it will appear here.</p>
+            <Button className="mt-4" asChild><Link to="/report" search={{ type: "lost" }}>Report an item</Link></Button>
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {data.slice(0, 8).map((i) => <ItemCard key={i.id} item={i} />)}
+          </div>
+        )}
       </section>
     </>
   );

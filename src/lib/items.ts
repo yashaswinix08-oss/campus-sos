@@ -48,7 +48,8 @@ export const claimSchema = z.object({
 });
 
 export async function fetchItems() {
-  const { data, error } = await supabase.from("items").select("*").order("created_at", { ascending: false });
+  // Demo listings stay in the database but are never shown on the site.
+  const { data, error } = await supabase.from("items").select("*").eq("is_demo", false).order("created_at", { ascending: false });
   if (error) throw error;
   return data;
 }

@@ -31,7 +31,7 @@ function Admin() {
     enabled: isAdmin,
     queryFn: async () => {
       const [items, claims, profiles] = await Promise.all([
-        supabase.from("items").select("*").order("created_at", { ascending: false }),
+        supabase.from("items").select("*").eq("is_demo", false).order("created_at", { ascending: false }),
         supabase.from("claims").select("*, items(title)").order("created_at", { ascending: false }),
         supabase.from("profiles").select("id, display_name"),
       ]);
