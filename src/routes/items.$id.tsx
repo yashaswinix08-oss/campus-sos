@@ -31,7 +31,7 @@ function ItemDetail() {
   const { data: item, isLoading } = useQuery({
     queryKey: ["item", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("items").select("*").eq("id", id).maybeSingle();
+      const { data, error } = await supabase.from("items").select("*").eq("id", id).eq("is_demo", false).maybeSingle();
       if (error) throw error;
       return data;
     },

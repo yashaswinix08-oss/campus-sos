@@ -45,7 +45,7 @@ function Browse() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-4xl font-bold">Browse items</h1>
-      <p className="mt-1 text-muted-foreground">Listings marked <b>Demo</b> are sample data; all others are real reports.</p>
+      <p className="mt-1 text-muted-foreground">Real reports from students on campus.</p>
       <div className="mt-6 grid gap-3 rounded-2xl border bg-card p-4 shadow-card md:grid-cols-5">
         <div className="relative md:col-span-2">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />

@@ -64,8 +64,8 @@ function Index() {
             {isError
               ? "Couldn't load report counts right now."
               : stats.total === 0
-                ? "No real reports yet — be the first to report a lost or found item. Sample listings below are marked Demo."
-                : "Counts include real reports only, not demo listings."}
+                ? "No reports yet — be the first to report a lost or found item."
+                : "Live counts from student reports."}
           </p>
         </div>
       </section>
