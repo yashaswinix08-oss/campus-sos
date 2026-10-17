@@ -131,7 +131,7 @@ function RootComponent() {
           <SiteHeader />
           <main className="flex-1"><Outlet /></main>
           <footer className="border-t bg-navy py-8 text-center text-sm text-navy-foreground/70">
-            Campus SOS · Lost. Found. Reunited. · Built for the campus hackathon
+            Campus SOS · Lost. Found. Reunited.
           </footer>
         </div>
         <Toaster richColors position="top-center" />
