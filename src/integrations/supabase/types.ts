@@ -23,6 +23,7 @@ export type Database = {
           message: string
           status: Database["public"]["Enums"]["claim_status"]
         }
+        ComputedFields: never
         Insert: {
           claimant_id: string
           created_at?: string
@@ -65,6 +66,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -103,6 +105,7 @@ export type Database = {
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -121,6 +124,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
