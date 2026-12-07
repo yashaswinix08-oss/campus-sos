@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,9 +37,20 @@ function Report() {
   const { user, loading } = useAuth();
   const [form, setForm] = useState({ title: "", category: "", description: "", event_date: "", location: "" });
   const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   if (loading) return <p className="p-10 text-center text-muted-foreground">Loading…</p>;
   if (!user)
@@ -68,7 +79,10 @@ function Report() {
         const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type] ?? "jpg";
         const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
         const { error } = await supabase.storage.from("item-photos").upload(path, file, { contentType: file.type });
-        if (error) { toast.error("Photo upload failed. Try again or skip the photo."); return; }
+        if (error) {
+          toast.error("Photo upload failed", { description: error.message });
+          return;
+        }
         photo_url = path;
       }
       const { data, error } = await supabase.from("items").insert({ ...parsed.data, photo_url, user_id: user.id }).select("id").single();
@@ -133,6 +147,11 @@ function Report() {
         <div className="space-y-1.5">
           <Label htmlFor="photo">Photo (optional)</Label>
           <Input id="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          {previewUrl && (
+            <div className="overflow-hidden rounded-lg border bg-secondary">
+              <img src={previewUrl} alt="Selected item preview" className="max-h-64 w-full object-contain" />
+            </div>
+          )}
           {field("photo")}
         </div>
         <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? "Publishing…" : "Publish report"}</Button>
